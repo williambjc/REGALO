@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Mi Amor 💙</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; }
+        
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Fredoka', sans-serif; text-align: center;
+            overflow-x: hidden; color: #1a4b8c;
+            background-color: transparent; 
+        }
+
+        #videoFondo {
+            position: fixed; top: 50%; left: 50%; 
+            width: 95vw; height: 95vh;
+            border-radius: 35px; z-index: -3;
+            transform: translate(-50%, -50%); 
+            object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,0.4); 
+            border: 4px solid white; 
+        }
+
+        .overlay {
+            position: fixed; top: 50%; left: 50%; 
+            width: 95vw; height: 95vh; border-radius: 30px;
+            background: rgba(255, 255, 255, 0.3); 
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+            z-index: -2;
+            transform: translate(-50%, -50%);
+        }
+
+        .personaje-deco {
+            position: fixed; z-index: 1; max-width: 120px;
+            animation: flotar 4s ease-in-out infinite;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2));
+            pointer-events: none;
+        }
+        .deco-1 { bottom: 30px; left: 20px; max-width: 130px; } 
+        .deco-2 { bottom: 30px; right: 20px; max-width: 110px; } 
+        .deco-3 { top: 20px; left: 20px; max-width: 110px; } 
+        .deco-4 { top: 20px; right: 20px; max-width: 120px; } 
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        h1, h2 { font-family: 'Pacifico', cursive; color: #ff4d6d; text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.9); margin-bottom: 10px; }
+        h1 { font-size: 2.5em; }
+
+        .contenedor {
+            width: 85%; max-width: 600px; margin: 5vh auto; padding: 30px;
+            background: linear-gradient(135deg, rgba(255, 235, 245, 0.95), rgba(225, 240, 255, 0.95));
+            border-radius: 35px;
+            box-shadow: 0 15px 35px rgba(26, 75, 140, 0.3), 0 0 25px rgba(255, 77, 109, 0.4); 
+            position: relative;
+            z-index: 10; 
+            border: 5px solid #ff85a2; 
+        }
+
+        .contenedor::before, .contenedor::after {
+            content: '✨'; position: absolute; font-size: 2em; pointer-events: none;
+        }
+        .contenedor::before { top: 10px; left: 15px; }
+        .contenedor::after { bottom: 10px; right: 15px; }
+
+        .oculto { display: none !important; }
+
+        button {
+            background: linear-gradient(45deg, #4a90e2, #82b1ff); color: white; border: none; padding: 15px 25px;
+            font-size: 1.2em; font-family: 'Fredoka', sans-serif; font-weight: 600; border-radius: 30px; cursor: pointer;
+            transition: 0.3s; box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4); margin: 10px; width: 80%; max-width: 300px;
+        }
+
+        button:hover { transform: scale(1.05); background: linear-gradient(45deg, #ff4d6d, #ff758f); box-shadow: 0 5px 20px rgba(255, 77, 109, 0.6); }
+        .btn-volver { background: rgba(200, 200, 200, 0.8); color: #333; font-size: 1em; padding: 10px 20px; }
+
+        img.foto-app {
+            max-width: 100%; height: auto; border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); margin: 15px 0;
+            border: 3px solid #ff4d6d; max-height: 250px; object-fit: cover;
+        }
+
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .menu-item {
+            background: #ffffff; padding: 15px; border-radius: 20px;
+            border: 3px solid #82b1ff; cursor: pointer; transition: 0.3s; position: relative;
+        }
+        .menu-item:hover { background: #e6f0fc; transform: translateY(-5px); border-color: #ff4d6d; }
+        .menu-icon { font-size: 2.5em; }
+
+        .bloqueado {
+            background: #e0e0e0 !important; border-color: #999 !important;
+            color: #666 !important; cursor: not-allowed !important; filter: grayscale(100%);
+        }
+
+        .check-completado {
+            position: absolute; top: -10px; right: -10px; font-size: 1.5em;
+            background: white; border-radius: 50%; padding: 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .opcion {
+            display: block; margin: 10px auto; background: #fff; border: 2px solid #4a90e2; color: #1a4b8c;
+            padding: 12px; border-radius: 15px; cursor: pointer; width: 100%; transition: 0.2s; font-size: 1.1em;
+        }
+        .opcion:hover { background: #4a90e2; color: white; }
+
+        #puzzle-container {
+            width: 280px; height: 280px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr); gap: 2px; background: #ccc; border: 4px solid #4a90e2; border-radius: 10px;
+        }
+        .puzzle-piece { width: 100%; height: 100%; cursor: pointer; transition: 0.2s; background-size: 280px 280px; }
+        .pieza-seleccionada { border: 3px solid #ff4d6d; transform: scale(0.90); opacity: 0.8; }
+
+        .letras-desordenadas { font-size: 2.2em; letter-spacing: 8px; color: #ff4d6d; font-weight: bold; margin: 20px 0; }
+        input[type="text"] {
+            padding: 15px; font-size: 1.2em; border-radius: 15px; border: 2px solid #82b1ff; width: 90%;
+            text-align: center; font-family: 'Fredoka'; outline: none; margin-bottom: 10px;
+        }
+
+        .decoracion { 
+            position: fixed; top: -10vh; font-size: 22px; 
+            animation: caer linear infinite; z-index: 0; user-select: none;
+            will-change: transform; 
+        }
+        @keyframes caer { 
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; } 
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } 
+        }
+
+        .serpentina {
+            position: fixed; width: 10px; z-index: 9999; border-radius: 5px;
+            top: -10vh; transition: top 3s cubic-bezier(0.25, 1, 0.5, 1), transform 3s ease-in-out;
+        }
+        
+        @media (max-width: 500px) { 
+            .grid-menu { grid-template-columns: 1fr; } 
+            h1 { font-size: 2em; } 
+            .personaje-deco { max-width: 80px; } 
+        }
+    </style>
+</head>
+<body>
+
+    <video id="videoFondo" autoplay muted loop playsinline>
+        <source src="2.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+
+    <img src="stich1.png" class="personaje-deco deco-1" onerror="this.style.display='none'">
+    <img src="oso.png" class="personaje-deco deco-2" onerror="this.style.display='none'">
+    <img src="pony.png" class="personaje-deco deco-3" onerror="this.style.display='none'">
+    <img src="stich.png" class="personaje-deco deco-4" onerror="this.style.display='none'">
+
+    <audio id="musicaFondo" loop>
+        <source src="sonido.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="pantallaInicio" class="contenedor">
+        <h1>¡Hola Mi Amor! 💙</h1>
+        <img src="1.jpg" class="foto-app" onerror="this.onerror=function(){this.onerror=function(){this.style.display='none'}; this.src='1.png'}; this.src='1.jpeg';">
+        <p style="font-size: 1.2em;">Te he preparado algo hermoso, ¡continúa!</p>
+        <button onclick="empezar()">¡Entrar a mi sorpresa!</button>
+    </div>
+
+    <div id="menuPrincipal" class="contenedor oculto">
+        <h1>Menú de nuestro Amor</h1>
+        <p>Completa los 3 juegos para poder leer tu carta especial, Mi Amor.</p>
+        
+        <div class="grid-menu">
+            <div class="menu-item" id="btnQuiz" onclick="abrirSeccion('seccionQuiz')">
+                <div class="menu-icon">🎯</div>
+                <h3>Nuestro Quiz</h3>
+            </div>
+            <div class="menu-item" id="btnPuzzle" onclick="abrirSeccion('seccionPuzzle')">
+                <div class="menu-icon">🧩</div>
+                <h3>Rompecabezas</h3>
+            </div>
+            <div class="menu-item" id="btnPalabras" onclick="abrirSeccion('seccionPalabras')">
+                <div class="menu-icon">🔠</div>
+                <h3>Letras Ocultas</h3>
+            </div>
+            <div class="menu-item bloqueado" id="btnMensaje" onclick="intentarAbrirMensaje()">
+                <div class="menu-icon" id="iconoMensaje">🔒</div>
+                <h3 id="textoMensaje" style="color: #666;">Mensaje Bloqueado</h3>
+            </div>
+        </div>
+    </div>
+
+    <div id="seccionQuiz" class="contenedor oculto">
+        <h2>Nuestro Quiz ❤️</h2>
+        <img src="3.jpg" class="foto-app" onerror="this.onerror=function(){this.onerror=function(){this.style.display='none'}; this.src='3.png'}; this.src='3.jpeg';">
+        <h3 id="preguntaTitulo">Pregunta...</h3>
+        <div id="opcionesContainer"></div>
+        <button class="btn-volver" onclick="volverMenu()">Volver al menú</button>
+    </div>
+
+    <div id="seccionPuzzle" class="contenedor oculto">
+        <h2>Arma nuestra foto 🧩</h2>
+        <p>Toca dos piezas para intercambiarlas.</p>
+        <div id="puzzle-container"></div>
+        <h3 id="puzzleMensaje" class="oculto" style="color:#ff4d6d; margin-top: 15px;">¡Lo lograste Mi Amor!</h3>
+        <button class="btn-volver" onclick="volverMenu()">Volver al menú</button>
+    </div>
+
+    <div id="seccionPalabras" class="contenedor oculto">
+        <h2>Letras Ocultas ✨</h2>
+        <img src="5.jpg" class="foto-app" onerror="this.onerror=function(){this.onerror=function(){this.style.display='none'}; this.src='5.png'}; this.src='5.jpeg';">
+        <p>Ordena las letras para descubrir la palabra secreta:</p>
+        <div id="palabraDesordenada" class="letras-desordenadas">H N A O A</div>
+        <input type="text" id="inputPalabra" placeholder="Escribe aquí...">
+        <br>
+        <button id="btnComprobar" onclick="verificarPalabra()">Comprobar</button>
+        <br>
+        <button class="btn-volver" onclick="volverMenu()">Volver al menú</button>
+    </div>
+
+    <div id="seccionMensaje" class="contenedor oculto">
+        <h1>Para mi niña hermosa 👑</h1>
+        <img src="6.jpg" class="foto-app" onerror="this.onerror=function(){this.onerror=function(){this.style.display='none'}; this.src='6.png'}; this.src='6.jpeg';">
+        <p style="font-size: 1.1em; text-align: justify; line-height: 1.6;">
+            Mi Amor, Carolina.<br><br>
+            Te he preparado esta sorpresa con todo mi corazón para recordarte lo muchísimo que te amo. Me siento inmensamente cómodo y feliz cada segundo que paso contigo.<br><br>
+            Quiero darte las gracias por todos los momentos hermosos que hemos creado juntos. Gracias por entenderme siempre, por estar al lado mío en las buenas y en las malas sin soltarme la mano. Gracias por esperarme y, sobre todo, gracias infinitas por elegirme todos los días para ser tu compañero.<br><br> 
+            Desde aquel <strong>14/02/2026</strong>, mi vida tiene un brillo especial que solo tú le sabes dar. Mi mayor deseo es seguir viviendo miles de experiencias hermosas a tu lado y cuidarte siempre.<br><br>
+            Eres mi osita, mi pony, mi <em>Ohana</em>, y te amo con toda mi alma. ¡Por siempre nosotros!
+        </p>
+        <button class="btn-volver" onclick="volverMenu()">Volver al menú</button>
+    </div>
+
+    <script>
+        let quizGanado = false;
+        let puzzleGanado = false;
+        let palabrasGanadas = false;
+
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() { if (!audioCtx) audioCtx = new AudioContext(); }
+
+        function playBeep() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playSuccess() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'triangle'; 
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime); osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.1); osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        function playTrompeta() {
+            if (!audioCtx) return;
+            const notas = [400, 500, 600, 800]; 
+            let tiempo = audioCtx.currentTime;
+            notas.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.type = 'triangle'; osc.frequency.value = freq;
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                
+                let t = tiempo + (i * 0.15);
+                let duracion = (i === notas.length - 1) ? 0.6 : 0.15;
+                
+                gain.gain.setValueAtTime(0, t);
+                gain.gain.linearRampToValueAtTime(0.2, t + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + duracion);
+                
+                osc.start(t); osc.stop(t + duracion);
+            });
+        }
+
+        function lanzarSerpentinas() {
+            const colores = ['#ff4d6d', '#4a90e2', '#ffd700', '#ff85a2', '#00fa9a', '#9b59b6'];
+            for(let i=0; i<60; i++) {
+                let confeti = document.createElement('div');
+                confeti.className = 'serpentina';
+                confeti.style.height = (Math.random() * 20 + 10) + 'px';
+                confeti.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+                confeti.style.left = Math.random() * 100 + 'vw';
+                confeti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(confeti);
+                
+                setTimeout(() => {
+                    confeti.style.top = '110vh';
+                    confeti.style.transform = `rotate(${Math.random() * 720}deg)`;
+                }, 50);
+                setTimeout(() => confeti.remove(), 3500);
+            }
+        }
+
+        function empezar() {
+            initAudio(); 
+            document.getElementById('musicaFondo').play().catch(e => console.log("Audio requiere interacción"));
+            crearLluvia(); playSuccess();
+            document.getElementById('pantallaInicio').classList.add('oculto');
+            document.getElementById('menuPrincipal').classList.remove('oculto');
+        }
+
+        function intentarAbrirMensaje() {
+            if (quizGanado && puzzleGanado && palabrasGanadas) {
+                playTrompeta(); 
+                lanzarSerpentinas(); 
+                abrirSeccion('seccionMensaje');
+            } else {
+                playBeep();
+                alert("¡Alto ahí, Mi Amor! 🔒 Primero debes ganar los 3 juegos para leer tu carta.");
+            }
+        }
+
+        function abrirSeccion(id) {
+            if(id !== 'seccionMensaje') playBeep();
+            document.getElementById('menuPrincipal').classList.add('oculto');
+            document.getElementById(id).classList.remove('oculto');
+            
+            if(id === 'seccionQuiz') iniciarQuiz();
+            if(id === 'seccionPuzzle') iniciarPuzzle();
+            if(id === 'seccionPalabras') iniciarPalabras();
+        }
+
+        function volverMenu() {
+            playBeep();
+            document.querySelectorAll('.contenedor').forEach(c => c.classList.add('oculto'));
+            document.getElementById('menuPrincipal').classList.remove('oculto');
+            verificarDesbloqueoTotal();
+        }
+
+        function marcarCompletado(idBoton) {
+            let btn = document.getElementById(idBoton);
+            if (!btn.querySelector('.check-completado')) {
+                btn.innerHTML += '<div class="check-completado">✅</div>';
+            }
+        }
+
+        function verificarDesbloqueoTotal() {
+            if (quizGanado && puzzleGanado && palabrasGanadas) {
+                let btnMensaje = document.getElementById('btnMensaje');
+                btnMensaje.classList.remove('bloqueado');
+                btnMensaje.style.background = '#ffe6ea';
+                btnMensaje.style.borderColor = '#ff4d6d';
+                btnMensaje.style.boxShadow = '0 0 15px rgba(255, 77, 109, 0.5)';
+                document.getElementById('iconoMensaje').innerText = '💌';
+                document.getElementById('textoMensaje').innerText = 'Carta de William';
+                document.getElementById('textoMensaje').style.color = '#cc0044';
+            }
+        }
+
+        const preguntas = [
+            { p: "¿Qué día comenzó nuestra historia oficial de amor?", r: ["10 Enero 2026", "14 Febrero 2026", "25 Diciembre 2025"], c: 1 },
+            { p: "Si un oso te da un abrazo y un pony te da un paseo, ¿qué te da tu novio todos los días?", r: ["Un dolor de cabeza 😂", "Amor incondicional", "Pura comida"], c: 1 },
+            { p: "Pregunta de lógica y amor: Si el abecedario perdiera todas sus letras... ¿Cuáles son las únicas dos letras que yo salvaría para siempre?", r: ["La M y la A", "La T y la Q", "La T y la U (Tú)"], c: 2 },
+            { p: "Soy azul, un poco desastroso, pero te amo con locura... ¿Quién soy?", r: ["Un oso cariñosito", "Stitch", "Un pony mágico"], c: 1 }
+        ];
+        let pregActual = 0;
+
+        function iniciarQuiz() { 
+            if(!quizGanado) { pregActual = 0; mostrarPregunta(); }
+        }
+
+        function mostrarPregunta() {
+            if(pregActual >= preguntas.length) {
+                document.getElementById('preguntaTitulo').innerText = "¡Ganaste el Quiz Mi Amor!";
+                document.getElementById('opcionesContainer').innerHTML = "<p>Eres súper inteligente ❤️</p>";
+                playSuccess(); quizGanado = true; marcarCompletado('btnQuiz'); 
+                setTimeout(volverMenu, 1500); return;
+            }
+            const preg = preguntas[pregActual];
+            document.getElementById('preguntaTitulo').innerText = preg.p;
+            const container = document.getElementById('opcionesContainer'); container.innerHTML = "";
+            preg.r.forEach((opc, i) => {
+                let btn = document.createElement('div'); btn.className = 'opcion'; btn.innerText = opc;
+                btn.onclick = () => {
+                    playBeep();
+                    if(i === preg.c) { pregActual++; mostrarPregunta(); }
+                    else { alert("Uy no Mi Amor, inténtalo de nuevo 💙"); }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        let piezaSeleccionada = null;
+        let ordenCorrecto = [0,1,2,3,4,5,6,7,8];
+        let ordenActual = [];
+
+        function iniciarPuzzle() {
+            if (puzzleGanado) return;
+            const container = document.getElementById('puzzle-container');
+            container.innerHTML = ""; document.getElementById('puzzleMensaje').classList.add('oculto');
+            
+            let img = new Image();
+            img.onload = function() { crearPiezas(img.src); };
+            img.onerror = function() { 
+                let img2 = new Image();
+                img2.onload = function() { crearPiezas(img2.src); };
+                img2.onerror = function() { crearPiezas('4.png'); };
+                img2.src = '4.jpeg';
+            }; 
+            img.src = '4.jpg';
+
+            function crearPiezas(rutaFondo) {
+                ordenActual = [...ordenCorrecto].sort(() => Math.random() - 0.5);
+                ordenActual.forEach((numPieza, index) => {
+                    let div = document.createElement('div'); div.className = 'puzzle-piece';
+                    div.dataset.index = index; div.dataset.correct = numPieza; 
+                    div.style.backgroundImage = `url('${rutaFondo}')`;
+                    let x = (numPieza % 3) * 50; let y = Math.floor(numPieza / 3) * 50;
+                    div.style.backgroundPosition = `${x}% ${y}%`;
+                    div.onclick = () => clickPieza(div);
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        function clickPieza(div) {
+            if(puzzleGanado) return;
+            playBeep();
+            if (!piezaSeleccionada) {
+                piezaSeleccionada = div; div.classList.add('pieza-seleccionada');
+            } else {
+                let tempBg = piezaSeleccionada.style.backgroundPosition;
+                let tempCorrect = piezaSeleccionada.dataset.correct;
+                piezaSeleccionada.style.backgroundPosition = div.style.backgroundPosition;
+                piezaSeleccionada.dataset.correct = div.dataset.correct;
+                div.style.backgroundPosition = tempBg;
+                div.dataset.correct = tempCorrect;
+                piezaSeleccionada.classList.remove('pieza-seleccionada'); piezaSeleccionada = null;
+                verificarPuzzle();
+            }
+        }
+
+        function verificarPuzzle() {
+            let piezas = document.querySelectorAll('.puzzle-piece'); let ganado = true;
+            piezas.forEach((p, i) => { if (parseInt(p.dataset.correct) !== i) ganado = false; });
+            if (ganado) { 
+                playSuccess(); document.getElementById('puzzleMensaje').classList.remove('oculto'); 
+                puzzleGanado = true; marcarCompletado('btnPuzzle');
+                setTimeout(volverMenu, 1500); 
+            }
+        }
+
+        const palabras = [
+            { oculta: "O H A N A", respuesta: "OHANA" },
+            { oculta: "S O S O", respuesta: "OSOS" },
+            { oculta: "Y N P O", respuesta: "PONY" }
+        ];
+        let nivelPalabra = 0;
+
+        function iniciarPalabras() {
+            if(!palabrasGanadas) {
+                nivelPalabra = 0; 
+                document.getElementById('inputPalabra').classList.remove('oculto');
+                document.getElementById('btnComprobar').classList.remove('oculto');
+                document.getElementById('inputPalabra').value = ""; cargarNivelPalabra();
+            }
+        }
+
+        function cargarNivelPalabra() {
+            if(nivelPalabra >= palabras.length) {
+                document.getElementById('palabraDesordenada').innerText = "¡Todo resuelto!";
+                document.getElementById('inputPalabra').classList.add('oculto'); 
+                document.getElementById('btnComprobar').classList.add('oculto');
+                playSuccess(); palabrasGanadas = true; marcarCompletado('btnPalabras'); 
+                setTimeout(volverMenu, 1500); return;
+            }
+            document.getElementById('palabraDesordenada').innerText = palabras[nivelPalabra].oculta;
+            document.getElementById('inputPalabra').value = "";
+        }
+
+        function verificarPalabra() {
+            let input = document.getElementById('inputPalabra').value.toUpperCase().trim();
+            if(input === palabras[nivelPalabra].respuesta) { playSuccess(); nivelPalabra++; cargarNivelPalabra(); } 
+            else { playBeep(); alert("Esa no es, Mi Amor. ¡Tú puedes!"); }
+        }
+
+        function crearLluvia() {
+            const emojis = ['❤️', '🐻', '🦄', '💖', '🐾'];
+            setInterval(() => {
+                const deco = document.createElement('div'); deco.className = 'decoracion';
+                deco.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                deco.style.left = Math.random() * 100 + 'vw'; 
+                deco.style.animationDuration = Math.random() * 2 + 4 + 's';
+                document.body.appendChild(deco); setTimeout(() => deco.remove(), 6000);
+            }, 800);
+        }
+    </script>
+</body>
+</html>
